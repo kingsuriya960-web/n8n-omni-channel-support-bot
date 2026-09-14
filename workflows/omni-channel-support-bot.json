@@ -1,0 +1,176 @@
+{
+  "name": "Unified Omni-Channel AI Support Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "omni-support"
+      },
+      "id": "401",
+      "name": "Multi-Channel Ingress Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.body.channel }}"
+      },
+      "id": "402",
+      "name": "Channel Detector Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve",
+        "topK": 3
+      },
+      "id": "403",
+      "name": "Pinecone Vector RAG Lookup",
+      "type": "n8n-nodes-base.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "prompt": "You are an expert support agent. Answer the user query using retrieved context: {{ $node['Pinecone Vector RAG Lookup'].json.context }}. Query: {{ $node['Multi-Channel Ingress Webhook'].json.body.message }}"
+      },
+      "id": "404",
+      "name": "GPT-4o Support Agent with Memory",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        920,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.requires_human }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "405",
+      "name": "Urgency & Human Escalation Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "ticket",
+        "operation": "create"
+      },
+      "id": "406",
+      "name": "Zendesk Escalation Ticket",
+      "type": "n8n-nodes-base.zendesk",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $node['Multi-Channel Ingress Webhook'].json.body.callback_url }}",
+        "method": "POST"
+      },
+      "id": "407",
+      "name": "Channel Response Dispatcher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        1400,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Multi-Channel Ingress Webhook": {
+      "main": [
+        [
+          {
+            "node": "Channel Detector Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel Detector Switch": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector RAG Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector RAG Lookup": {
+      "main": [
+        [
+          {
+            "node": "GPT-4o Support Agent with Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-4o Support Agent with Memory": {
+      "main": [
+        [
+          {
+            "node": "Urgency & Human Escalation Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgency & Human Escalation Check": {
+      "main": [
+        [
+          {
+            "node": "Zendesk Escalation Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Channel Response Dispatcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
