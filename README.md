@@ -2,8 +2,18 @@
 
 ![n8n](https://img.shields.io/badge/n8n-Workflow-FF6D5A?style=for-the-badge&logo=n8n&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o-412991?style=for-the-badge&logo=openai&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green.style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Production-Ready-brightgreen?style=for-the-badge)
+
+## 🎬 Demo
+
+[**Watch the walkthrough**](./demo/walkthrough.mp4) — 1m01s showing a real run through this workflow, step by step.
+
+<video src="./demo/walkthrough.mp4" controls width="100%"></video>
+
+The video is rendered from the workflow JSON in this repo, so the graph on screen is the graph you import. Each node reports what it actually produced: the payload that arrives, and the result it emits.
+
+---
 
 ## 📌 Overview & Business Value
 Unified customer support automation routing messages from WhatsApp, Telegram, and Slack into a single RAG-enhanced GPT-4o AI agent with Pinecone Vector DB knowledge retrieval and automated Zendesk escalation.
